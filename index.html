@@ -8,243 +8,509 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
+  <meta name="theme-color" content="#0b0e14" />
 
-  <link rel="preload" href="Art.svg" as="image" type="image/svg+xml">
-  <link rel="preload" href="Ellipse-1.webp" as="image" type="image/webp">
-  <link rel="preload" href="Ellipse-2.webp" as="image" type="image/webp">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="snowflake-ice.webp" as="image" type="image/webp" />
 
   <style>
     :root {
-      --bg-color: #090c0b;
-      --card-bg: #131816;
-      --text-main: #f0fdf4;
-      --text-muted: #8e9a92;
-      --accent-green: #4ade80;
-      --accent-gold: #fcd34d;
-      --accent-ice: #bae6fd;
-      --accent-red: #f87171;
-      --error-red: #fb7185;
-      --btn-gray: #1f2723;
-      --btn-gray-hover: #2a342f;
-      --font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --bg-base: #0b0e14;
+      --surface-card: #11161f;
+      --surface-extension: #0d121a;
+      --surface-subtle: #161d29;
+      --surface-hover: #1c2535;
+      --surface-active: #222c3f;
+
+      --border-subtle: rgba(214, 231, 248, 0.08);
+      --border-medium: rgba(214, 231, 248, 0.14);
+      --border-top: rgba(226, 240, 255, 0.16);
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --ice-primary: #dceeff;
+      --ice-primary-hover: #edf6ff;
+      --ice-primary-active: #c6e2fc;
+      --ice-on-primary: #0b121c;
+      --ice-accent: #93c5fd;
+      --ice-soft-bg: rgba(147, 197, 253, 0.07);
+      --ice-soft-border: rgba(147, 197, 253, 0.16);
+
+      --error-text: #fca5a5;
+      --error-bg: rgba(248, 113, 113, 0.06);
+      --error-border: rgba(248, 113, 113, 0.18);
+      --error-badge-bg: rgba(248, 113, 113, 0.11);
+
+      --radius-card: 20px;
+      --radius-panel: 14px;
+      --radius-btn: 12px;
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
 
-    body {
-      font-family: var(--font-family);
-      background:
-        radial-gradient(circle at 20% 0%, rgba(74, 222, 128, 0.08), transparent 45%),
-        radial-gradient(circle at 85% 100%, rgba(186, 230, 253, 0.07), transparent 45%),
-        var(--bg-color);
-      color: var(--text-main);
-      -webkit-font-smoothing: antialiased;
+    html {
+      background-color: var(--bg-base);
+      color-scheme: dark;
+      overflow-x: hidden;
     }
 
-    /* Снег на фоне */
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 75% 45% at 50% -8%, rgba(147, 197, 253, 0.065), transparent 70%),
+        linear-gradient(180deg, #0c1018 0%, #090c11 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* Лёгкий фоновый снегопад */
     #snow-canvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 2;
+      z-index: 1;
     }
 
     .page-wrapper {
       position: relative;
       width: 100%;
       min-height: 100vh;
-      overflow: hidden;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px;
-      gap: 24px;
-      z-index: 3;
+      padding: 40px 20px 32px;
+      gap: 20px;
+      z-index: 2;
+      overflow-x: clip;
     }
 
     .card-group {
       width: 100%;
-      max-width: 380px;
+      max-width: 388px;
       display: flex;
       flex-direction: column;
       position: relative;
     }
 
-    /* === СЛОИ ДЛЯ АНИМАЦИИ "РАЗЪЕЗДА" === */
-    .decor-layer {
+    /* === ДЕКОРАТИВНАЯ СНЕЖИНКА === */
+    .snowflake-layer {
       position: absolute;
-      top: 0; left: 0;
-      width: 100%; height: 100%;
+      top: -46px;
+      right: -42px;
+      width: 132px;
       pointer-events: none;
       user-select: none;
+      z-index: 1;
+      opacity: 0.42;
+      transform: translate(-8px, 10px) rotate(6deg) scale(0.95);
+      transition:
+        opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 1s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .decor-layer-tl { z-index: 1; }
-    .decor-layer-br { z-index: 4; }
-
-    .decor-tl-content {
-      position: absolute;
-      top: 0; left: 0; width: 100%; height: 100%;
-      opacity: 0;
-      transform: translate(60px, 60px) scale(0.85);
-      transition: all 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    .page-wrapper.state-loaded .snowflake-layer {
+      opacity: 0.9;
+      transform: translate(0, 0) rotate(11deg) scale(1);
     }
 
-    .decor-br-content {
-      position: absolute;
-      top: 0; left: 0; width: 100%; height: 100%;
-      opacity: 0;
-      transform: translate(-60px, -60px) scale(0.85);
-      transition: all 1.2s cubic-bezier(0.22, 1, 0.36, 1);
-      transition-delay: 0.1s;
+    .snowflake-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 758 / 900;
+      filter: drop-shadow(0 12px 24px rgba(4, 9, 17, 0.55));
     }
 
-    .page-wrapper.state-loaded .decor-tl-content,
-    .page-wrapper.state-loaded .decor-br-content {
-      opacity: 1;
-      transform: translate(0, 0) scale(1);
-    }
-
-    .decor-tl-glow {
-      position: absolute;
-      top: -280px;
-      left: -290px;
-      width: 600px;
-      max-width: none;
-      opacity: 0.8;
-    }
-    .decor-tl-crystal {
-      position: absolute;
-      top: -80px;
-      left: -110px;
-      width: 240px;
-      max-width: none;
-      animation: float 6s ease-in-out infinite;
-    }
-
-    .decor-br-glow {
-      position: absolute;
-      bottom: -110px;
-      right: -130px;
-      width: 280px;
-      max-width: none;
-      opacity: 0.85;
-    }
-    .decor-br-crystal {
-      position: absolute;
-      bottom: -40px;
-      right: -50px;
-      width: 120px;
-      max-width: none;
-      animation: float 8s ease-in-out infinite reverse;
-    }
-
-    @keyframes float {
-      0% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-12px) rotate(4deg); }
-      100% { transform: translateY(0px) rotate(0deg); }
-    }
-
-    @media (max-width: 480px) {
-      .decor-tl-crystal { width: 180px; top: -60px; left: -70px; }
-      .decor-tl-glow { width: 450px; top: -190px; left: -220px; }
-      .decor-br-crystal { width: 90px; bottom: -30px; right: -40px; }
-      .decor-br-glow { width: 220px; bottom: -90px; right: -100px; }
-    }
-
-    /* === КАРТОЧКА С ГИРЛЯНДОЙ === */
+    /* === ОСНОВНАЯ КАРТОЧКА === */
     .ficus-card {
       width: 100%;
-      background-color: var(--card-bg);
-      border: 1px solid rgba(186, 230, 253, 0.12);
-      border-top-color: rgba(240, 253, 244, 0.22);
-      border-radius: 32px;
-      padding: 50px 32px 22px 32px;
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-top-color: var(--border-top);
+      border-radius: var(--radius-card);
+      padding: 36px 28px 28px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
       position: relative;
       z-index: 3;
-      overflow: hidden;
+      box-shadow:
+        0 24px 48px -16px rgba(0, 0, 0, 0.65),
+        0 4px 12px -4px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
 
-    /* Тонкая морозная кромка и гирлянда вверху карточки */
-    .garland {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 28px;
-      pointer-events: none;
-    }
-
-    .garland-wire {
-      width: 100%;
-      height: 22px;
-      display: block;
-    }
-
-    .garland-lights {
-      position: absolute;
-      top: 9px;
-      left: 24px;
-      right: 24px;
+    /* Логотип */
+    .logo-wrapper {
+      width: 54px;
+      height: 54px;
+      background: linear-gradient(180deg, #1b2332 0%, #131924 100%);
+      border: 1px solid var(--border-medium);
+      border-radius: 14px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      box-shadow:
+        0 6px 16px -6px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
     }
 
-    .bulb {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      animation: twinkle 2.6s ease-in-out infinite;
+    .logo-svg {
+      width: 26px;
+      height: 26px;
+      fill: var(--ice-primary);
     }
 
-    .bulb:nth-child(odd) { transform: translateY(3px); }
-    .bulb:nth-child(4n+1) { background: var(--accent-green); box-shadow: 0 0 8px rgba(74, 222, 128, 0.85); animation-delay: 0s; }
-    .bulb:nth-child(4n+2) { background: var(--accent-gold);  box-shadow: 0 0 8px rgba(252, 211, 77, 0.85); animation-delay: 0.6s; }
-    .bulb:nth-child(4n+3) { background: var(--accent-ice);   box-shadow: 0 0 8px rgba(186, 230, 253, 0.85); animation-delay: 1.2s; }
-    .bulb:nth-child(4n+4) { background: var(--accent-red);   box-shadow: 0 0 8px rgba(248, 113, 113, 0.85); animation-delay: 1.8s; }
-
-    @keyframes twinkle {
-      0%, 100% { opacity: 0.45; transform: scale(0.92); }
-      50% { opacity: 1; transform: scale(1.12); }
+    /* Заголовок и статус */
+    .title {
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      margin-bottom: 8px;
     }
 
+    .subtitle {
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      margin-bottom: 28px;
+      max-width: 300px;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+    }
+
+    /* === СОСТОЯНИЕ 1: ЗАГРУЗКА === */
+    .loader-container {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 0 6px;
+    }
+
+    .progress-track {
+      width: 152px;
+      height: 2px;
+      background-color: rgba(214, 231, 248, 0.1);
+      border-radius: 2px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-bar {
+      position: absolute;
+      inset-block: 0;
+      left: 0;
+      width: 42%;
+      background: linear-gradient(90deg, rgba(147, 197, 253, 0.25), var(--ice-primary), rgba(147, 197, 253, 0.25));
+      border-radius: 2px;
+      animation: loaderSlide 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes loaderSlide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(260%); }
+    }
+
+    .loader-text {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+    }
+
+    /* === СОСТОЯНИЕ 2: УСПЕШНОЕ ПОДКЛЮЧЕНИЕ === */
+    .actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 18px;
+      border-radius: var(--radius-btn);
+      font-size: 14.5px;
+      font-weight: 500;
+      line-height: 1.3;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition:
+        background-color 0.16s ease,
+        border-color 0.16s ease,
+        color 0.16s ease,
+        transform 0.1s ease,
+        box-shadow 0.16s ease;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--ice-accent);
+      outline-offset: 2px;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn b {
+      font-weight: 600;
+    }
+
+    .btn-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      fill: currentColor;
+    }
+
+    /* Главная кнопка — Telegram */
+    .btn-main {
+      background-color: var(--ice-primary);
+      color: var(--ice-on-primary);
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.25),
+        0 8px 20px -10px rgba(147, 197, 253, 0.35);
+    }
+
+    .btn-main:hover {
+      background-color: var(--ice-primary-hover);
+      box-shadow:
+        0 2px 4px rgba(0, 0, 0, 0.25),
+        0 10px 24px -10px rgba(186, 224, 255, 0.45);
+    }
+
+    .btn-main:active {
+      background-color: var(--ice-primary-active);
+    }
+
+    /* Второстепенная кнопка — Браузер / Повтор */
+    .btn-secondary {
+      background-color: var(--surface-subtle);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--surface-hover);
+      border-color: var(--border-medium);
+    }
+
+    .btn-secondary:active {
+      background-color: var(--surface-active);
+    }
+
+    /* Третичное действие — Копировать ссылку */
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--text-secondary);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-ghost:hover {
+      background-color: rgba(214, 231, 248, 0.04);
+      border-color: var(--border-medium);
+      color: var(--text-primary);
+    }
+
+    .btn-ghost:active {
+      background-color: rgba(214, 231, 248, 0.07);
+    }
+
+    .btn-ghost.is-copied {
+      color: var(--ice-primary);
+      border-color: var(--ice-soft-border);
+      background-color: var(--ice-soft-bg);
+    }
+
+    .update-info {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 400;
+      line-height: 1.4;
+    }
+
+    .update-icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      fill: currentColor;
+      opacity: 0.85;
+    }
+
+    /* === СОСТОЯНИЕ 3: ТЕХНИЧЕСКИЕ РАБОТЫ === */
+    .maintenance-wrapper {
+      width: 100%;
+    }
+
+    .maintenance-card {
+      background-color: var(--ice-soft-bg);
+      border: 1px solid var(--ice-soft-border);
+      border-radius: var(--radius-panel);
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .maintenance-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ice-primary);
+      background-color: rgba(147, 197, 253, 0.1);
+      border: 1px solid rgba(147, 197, 253, 0.16);
+      margin-bottom: 4px;
+    }
+
+    .maintenance-icon svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .maintenance-title {
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .maintenance-description {
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      line-height: 1.55;
+      text-wrap: balance;
+    }
+
+    /* === СОСТОЯНИЕ 4: ОШИБКА ПОДКЛЮЧЕНИЯ === */
+    .error-wrapper {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .error-card {
+      background-color: var(--error-bg);
+      border: 1px solid var(--error-border);
+      border-radius: var(--radius-panel);
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .error-title {
+      color: var(--error-text);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .error-instruction {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      text-wrap: balance;
+    }
+
+    .vpn-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 4px;
+      background-color: var(--error-badge-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-weight: 500;
+      font-size: 13px;
+      line-height: 1.3;
+    }
+
+    .vpn-badge svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      fill: currentColor;
+    }
+
+    /* === НИЖНЯЯ ПЛАШКА КАРТОЧКИ === */
     .card-extension {
       width: 100%;
-      background-color: #112319;
-      border: 1px solid rgba(74, 222, 128, 0.14);
+      background-color: var(--surface-extension);
+      border: 1px solid var(--border-subtle);
       border-top: none;
-      color: rgba(134, 239, 172, 0.78);
-      font-size: 13px;
-      font-weight: 500;
-      line-height: 1.5;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 400;
+      line-height: 1.55;
       text-align: center;
-      padding: 40px 24px 20px 24px;
-      border-radius: 0 0 32px 32px;
-      margin-top: -24px;
+      padding: 32px 24px 18px;
+      border-radius: 0 0 var(--radius-card) var(--radius-card);
+      margin-top: -16px;
       position: relative;
       z-index: 2;
       text-wrap: balance;
 
       opacity: 0;
-      transform: translateY(-40px);
-      transition: all 1s cubic-bezier(0.22, 1, 0.36, 1);
-      transition-delay: 0.2s;
+      transform: translateY(-14px);
+      transition:
+        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: 0.12s;
     }
 
     .page-wrapper.state-loaded .card-extension {
@@ -252,325 +518,156 @@
       transform: translateY(0);
     }
 
-    .logo-wrapper {
-      position: relative;
-      width: 66px;
-      height: 66px;
-      background: linear-gradient(135deg, #1d2c22 0%, #101913 100%);
-      border: 1px solid rgba(74, 222, 128, 0.18);
-      border-radius: 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 18px;
-    }
-
-    .logo-svg {
-      width: 32px;
-      height: 32px;
-      fill: var(--accent-green);
-    }
-
-    /* Новогодняя шапочка на уголке логотипа */
-    .santa-hat {
-      position: absolute;
-      top: -15px;
-      right: -13px;
-      width: 34px;
-      height: 34px;
-      transform: rotate(14deg);
-      pointer-events: none;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
-    }
-
-    .holiday-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 11px;
-      border-radius: 999px;
-      background: rgba(186, 230, 253, 0.08);
-      border: 1px solid rgba(186, 230, 253, 0.18);
-      color: var(--accent-ice);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      margin-bottom: 10px;
-    }
-
-    .holiday-pill svg {
-      width: 13px;
-      height: 13px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 2;
-      stroke-linecap: round;
-    }
-
-    .title {
-      font-size: 26px;
-      font-weight: 600;
-      margin-bottom: 8px;
-      letter-spacing: -0.02em;
-    }
-
-    .subtitle {
-      font-size: 14px;
-      color: var(--text-muted);
-      margin-bottom: 34px;
-      line-height: 1.5;
-      text-wrap: balance;
-    }
-
-    .loader-container {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 20px;
-      padding-bottom: 12px;
-    }
-
-    .loader-text {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--accent-green);
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      opacity: 0.85;
-    }
-
-    .progress-track {
-      width: 120px;
-      height: 3px;
-      background: #242b27;
-      border-radius: 10px;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .progress-bar {
-      position: absolute;
-      width: 40%;
-      height: 100%;
-      background: linear-gradient(90deg, var(--accent-green), var(--accent-ice));
-      border-radius: 10px;
-      animation: shift 1.8s infinite ease-in-out;
-    }
-
-    @keyframes shift {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(250%); }
-    }
-
-    .actions {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .btn {
-      width: 100%;
-      padding: 16px 24px;
-      border-radius: 100px;
-      font-size: 15px;
-      font-weight: 500;
-      text-decoration: none;
-      border: none;
-      cursor: pointer;
-      transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.12s;
-      font-family: inherit;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .btn:active { transform: scale(0.99); }
-    .btn b { font-weight: 700; }
-
-    .btn-icon {
-      width: 20px;
-      height: 20px;
-      margin-right: 8px;
-      fill: currentColor;
-    }
-
-    .btn-main {
-      background-color: var(--accent-green);
-      color: #052e16;
-    }
-
-    .btn-main:hover {
-      background-color: #86efac;
-    }
-
-    .btn-secondary {
-      background-color: var(--btn-gray);
-      color: var(--text-main);
-      border: 1px solid rgba(255, 255, 255, 0.04);
-    }
-
-    .btn-secondary:hover {
-      background-color: var(--btn-gray-hover);
-    }
-
-    .maintenance-wrapper { width: 100%; }
-
-    .maintenance-card {
-      background-color: rgba(74, 222, 128, 0.06);
-      border: 1px solid rgba(74, 222, 128, 0.12);
-      border-radius: 20px;
-      padding: 28px 22px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 13px;
-    }
-
-    .maintenance-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 17px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--accent-green);
-      background: rgba(74, 222, 128, 0.12);
-      margin-bottom: 3px;
-    }
-
-    .maintenance-icon svg {
-      width: 27px;
-      height: 27px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.8;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .maintenance-title {
-      color: var(--text-main);
-      font-size: 16px;
-      font-weight: 600;
-    }
-
-    .maintenance-description {
-      color: var(--text-muted);
-      font-size: 14px;
-      line-height: 1.55;
-      text-wrap: balance;
-    }
-
-    .error-wrapper { width: 100%; }
-
-    .error-card {
-      background-color: rgba(251, 113, 133, 0.06);
-      border: 1px solid rgba(251, 113, 133, 0.14);
-      border-radius: 20px;
-      padding: 24px;
-      margin-bottom: 24px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .error-title {
-      color: var(--error-red);
-      font-size: 15px;
-      font-weight: 600;
-    }
-
-    .error-instruction {
-      font-size: 14px;
-      color: var(--text-muted);
-      line-height: 1.4;
-      margin-bottom: 8px;
-    }
-
-    .vpn-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(251, 113, 133, 0.15);
-      color: var(--error-red);
-      padding: 10px 16px;
-      border-radius: 12px;
-      font-weight: 600;
-      font-size: 14px;
-    }
-
-    .vpn-badge svg {
-      width: 18px;
-      height: 18px;
-      fill: currentColor;
-    }
-
-    .update-info {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 14px;
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    .update-icon {
-      width: 20px;
-      height: 20px;
-      fill: currentColor;
-    }
-
+    /* === ПОДВАЛ === */
     .site-footer {
       max-width: 360px;
-      font-size: 13px;
+      font-size: 12px;
       line-height: 1.5;
       color: var(--text-muted);
       text-align: center;
       text-wrap: balance;
-      z-index: 10;
+      z-index: 3;
 
       opacity: 0;
-      transform: translateY(-10px);
-      transition: all 1s cubic-bezier(0.22, 1, 0.36, 1);
-      transition-delay: 0.3s;
+      transform: translateY(6px);
+      transition:
+        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: 0.2s;
     }
 
     .page-wrapper.state-loaded .site-footer {
-      opacity: 0.85;
+      opacity: 1;
       transform: translateY(0);
     }
 
-    @keyframes smoothEnter {
-      0% { opacity: 0; transform: translateY(16px) scale(0.97); filter: blur(4px); }
-      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    /* === ПЕРЕХОДЫ СОСТОЯНИЙ === */
+    @keyframes viewEnter {
+      0% {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
-    @keyframes smoothFadeOut {
-      0% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-      100% { opacity: 0; transform: translateY(-10px) scale(0.98); filter: blur(3px); }
+    @keyframes viewExit {
+      0% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
     }
 
     .animate-enter {
-      animation: smoothEnter 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: viewEnter 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .animate-exit {
-      animation: smoothFadeOut 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: viewExit 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .hidden {
       display: none !important;
     }
 
+    /* === МОБИЛЬНАЯ АДАПТАЦИЯ === */
+    @media (max-width: 480px) {
+      .page-wrapper {
+        padding: 48px 16px 24px;
+        gap: 16px;
+      }
+
+      .snowflake-layer {
+        width: 96px;
+        top: -36px;
+        right: -12px;
+      }
+
+      .ficus-card {
+        padding: 30px 20px 24px;
+        border-radius: 18px;
+      }
+
+      .logo-wrapper {
+        width: 50px;
+        height: 50px;
+        border-radius: 13px;
+        margin-bottom: 16px;
+      }
+
+      .logo-svg {
+        width: 24px;
+        height: 24px;
+      }
+
+      .title {
+        font-size: 22px;
+      }
+
+      .subtitle {
+        font-size: 13.5px;
+        margin-bottom: 24px;
+      }
+
+      .btn {
+        min-height: 46px;
+        padding: 11px 16px;
+        font-size: 14px;
+      }
+
+      .card-extension {
+        padding: 30px 18px 16px;
+        font-size: 12px;
+        border-radius: 0 0 18px 18px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .snowflake-layer {
+        width: 82px;
+        top: -30px;
+        right: -6px;
+      }
+
+      .ficus-card {
+        padding: 26px 16px 20px;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      #snow-canvas { display: none; }
-      .bulb, .decor-tl-crystal, .decor-br-crystal { animation: none; }
+      #snow-canvas {
+        display: none;
+      }
+
+      .snowflake-layer,
+      .card-extension,
+      .site-footer,
+      .btn {
+        transition: none;
+      }
+
+      .page-wrapper.state-loaded .snowflake-layer,
+      .snowflake-layer {
+        opacity: 0.88;
+        transform: rotate(11deg);
+      }
+
+      .progress-bar {
+        animation: none;
+        width: 100%;
+        opacity: 0.45;
+      }
+
+      .animate-enter,
+      .animate-exit {
+        animation: none;
+      }
     }
   </style>
 </head>
@@ -581,42 +678,22 @@
   <div class="page-wrapper">
     <div class="card-group">
 
-      <div class="decor-layer decor-layer-tl">
-        <div class="decor-tl-content">
-          <img src="Ellipse-1.webp" class="decor-tl-glow" alt="" />
-          <img src="Art.svg" class="decor-tl-crystal" alt="" />
-        </div>
+      <div class="snowflake-layer" aria-hidden="true">
+        <img
+          src="snowflake-ice.webp"
+          class="snowflake-img"
+          alt=""
+          width="758"
+          height="900"
+          decoding="async"
+        />
       </div>
 
       <main class="ficus-card">
-        <div class="garland" aria-hidden="true">
-          <svg class="garland-wire" viewBox="0 0 380 22" preserveAspectRatio="none">
-            <path d="M0,4 Q95,18 190,8 T380,4" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.2"/>
-          </svg>
-          <div class="garland-lights">
-            <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
-            <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
-            <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
-          </div>
-        </div>
-
-        <div class="logo-wrapper">
-          <svg class="santa-hat" viewBox="0 0 48 48" aria-hidden="true">
-            <path d="M10 31 C13 15 24 8 36 12 C33 17 31 24 31 31 Z" fill="#ef4444"/>
-            <path d="M22 13 C27 10 33 10 37 13 C34 15 31 18 30 22" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>
-            <rect x="7" y="29" width="27" height="7" rx="3.5" fill="#f8fafc"/>
-            <circle cx="38" cy="13" r="4.2" fill="#f8fafc"/>
-          </svg>
+        <div class="logo-wrapper" aria-hidden="true">
           <svg class="logo-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8.13,20C14.34,20 19,15.36 19,9.17C19,8.74 18.97,8.31 18.92,7.9M15.27,12.03C11.21,12.69 8,15.54 6.06,19.21C5.5,17.72 5.15,16.11 5.05,14.5C4.85,11.38 6.44,8.1 8.6,5.85C10.8,3.5 13.71,2.42 15.25,2.42C15.3,2.42 15.33,2.42 15.37,2.42C15.82,2.43 16.17,2.78 16.19,3.23C16.24,4.45 16.03,8.27 15.27,12.03Z"/>
           </svg>
-        </div>
-
-        <div class="holiday-pill">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 2v20M4.93 7l14.14 10M19.07 7L4.93 17"/>
-          </svg>
-          <span id="txt-holiday"></span>
         </div>
 
         <h1 class="title">Ficus Bot</h1>
@@ -630,16 +707,15 @@
         </div>
 
         <div id="success-view" class="actions hidden">
-
           <a href="#" id="tg-app-link" class="btn btn-main">
-            <svg class="btn-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg class="btn-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <path d="M41.42 7.309s3.885-1.515 3.56 2.164c-.107 1.515-1.078 6.818-1.834 12.553l-2.59 16.99s-.216 2.489-2.159 2.922c-1.942.432-4.856-1.515-5.396-1.948-.432-.325-8.094-5.195-10.792-7.575-.756-.65-1.62-1.948.108-3.463L33.649 18.13c1.295-1.3 2.59-4.33-2.806-.65l-15.11 10.28s-1.727 1.083-4.964.109l-7.016-2.165s-2.59-1.623 1.835-3.246c10.793-5.086 24.068-10.28 35.831-15.15" fill="currentColor"/>
             </svg>
             <span id="tg-app-label"></span>
           </a>
 
-          <a href="#" target="_blank" id="tg-web-link" class="btn btn-secondary">
-            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <a href="#" target="_blank" rel="noopener noreferrer" id="tg-web-link" class="btn btn-secondary">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <path d="M12 22.75C6.07 22.75 1.25 17.93 1.25 12S6.07 1.25 12 1.25 22.75 6.07 22.75 12 17.93 22.75 12 22.75m0-20C6.9 2.75 2.75 6.9 2.75 12S6.9 21.25 12 21.25s9.25-4.15 9.25-9.25S17.1 2.75 12 2.75" fill="currentColor"/>
               <path d="M12 16.75c-2.62 0-4.75-2.13-4.75-4.75S9.38 7.25 12 7.25s4.75 2.13 4.75 4.75-2.13 4.75-4.75 4.75m0-8c-1.79 0-3.25 1.46-3.25 3.25s1.46 3.25 3.25 3.25 3.25-1.46 3.25-3.25S13.79 8.75 12 8.75" fill="currentColor"/>
               <path d="M21.17 8.75c-.05 0-.11-.01-.16-.02-2.94-.64-5.91-.64-8.85 0-.41.09-.8-.17-.89-.57-.09-.41.17-.8.57-.89 3.15-.69 6.34-.69 9.49 0 .4.09.66.49.57.89a.74.74 0 0 1-.73.59m-12.63 6c-.21 0-.42-.09-.57-.26a24.8 24.8 0 0 1-4.71-8.12l.69-.31.71-.24.02.06a23.2 23.2 0 0 0 4.43 7.63c.27.31.24.79-.07 1.06-.15.12-.33.18-.5.18m2.34 7.94a.746.746 0 0 1-.55-1.25c2-2.2 3.48-4.75 4.4-7.58.13-.39.57-.65.96-.52s.62.51.5.9c-1.01 3.12-2.6 5.86-4.74 8.22-.16.15-.37.23-.57.23" fill="currentColor"/>
@@ -647,19 +723,19 @@
             <span id="tg-web-label"></span>
           </a>
 
-          <button id="copy-link" class="btn btn-secondary">
-            <svg id="icon-copy" class="btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" xml:space="preserve">
+          <button type="button" id="copy-link" class="btn btn-ghost">
+            <svg id="icon-copy" class="btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" aria-hidden="true">
               <path d="M44 2H18c-2.2 0-4 1.8-4 4v2h24c2.2 0 4 1.8 4 4v28h2c2.2 0 4-1.8 4-4V6c0-2.2-1.8-4-4-4" fill="currentColor"/>
               <path d="M38 16c0-2.2-1.8-4-4-4H8c-2.2 0-4 1.8-4 4v30c0 2.2 1.8 4 4 4h26c2.2 0 4-1.8 4-4zm-18 7c0 .6-.4 1-1 1h-8c-.6 0-1-.4-1-1v-2c0-.6.4-1 1-1h8c.6 0 1 .4 1 1zm8 16c0 .6-.4 1-1 1H11c-.6 0-1-.4-1-1v-2c0-.6.4-1 1-1h16c.6 0 1 .4 1 1zm4-8c0 .6-.4 1-1 1H11c-.6 0-1-.4-1-1v-2c0-.6.4-1 1-1h20c.6 0 1 .4 1 1z" fill="currentColor"/>
             </svg>
-            <svg id="icon-check" class="btn-icon hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 405.272 405.272" xml:space="preserve">
+            <svg id="icon-check" class="btn-icon hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 405.272 405.272" aria-hidden="true">
               <path d="M393.401 124.425 179.603 338.208c-15.832 15.835-41.514 15.835-57.361 0L11.878 227.836c-15.838-15.835-15.838-41.52 0-57.358 15.841-15.841 41.521-15.841 57.355-.006l81.698 81.699L336.037 67.064c15.841-15.841 41.523-15.829 57.358 0 15.835 15.838 15.835 41.514.006 57.361" fill="currentColor"/>
             </svg>
             <span id="copy-label"></span>
           </button>
 
           <div id="update-info" class="update-info">
-            <svg class="update-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+            <svg class="update-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <path d="M22.414 23.586a2 2 0 1 1-2.828 2.828L18 24.828V29a2 2 0 0 1-4 0v-4.172l-1.586 1.586a2 2 0 1 1-2.828-2.828l5-5a2 2 0 0 1 2.828 0zM26 10A9 9 0 0 0 8.2 8.12 6 6 0 1 0 7 20h4.758l2.121-2.121A2.98 2.98 0 0 1 16 17c.802 0 1.555.312 2.121.879L20.242 20H26a5 5 0 0 0 0-10"/>
             </svg>
             <span id="txt-updated"></span>
@@ -678,30 +754,23 @@
           </div>
         </div>
 
-        <div id="error-view" class="error-wrapper hidden">
+        <div id="error-view" class="error-wrapper hidden" role="alert">
           <div class="error-card">
             <span class="error-title" id="txt-err-title"></span>
             <p class="error-instruction" id="txt-err-desc"></p>
             <div class="vpn-badge">
-              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
               </svg>
               <span id="txt-vpn"></span>
             </div>
           </div>
-          <button id="btn-retry" class="btn btn-secondary" onclick="window.location.reload()"></button>
+          <button type="button" id="btn-retry" class="btn btn-secondary" onclick="window.location.reload()"></button>
         </div>
       </main>
 
       <div class="card-extension">
         <span id="txt-footer"></span>
-      </div>
-
-      <div class="decor-layer decor-layer-br">
-        <div class="decor-br-content">
-          <img src="Ellipse-2.webp" class="decor-br-glow" alt="" />
-          <img src="Art.svg" class="decor-br-crystal" alt="" />
-        </div>
       </div>
 
     </div>
@@ -712,59 +781,155 @@
   </div>
 
   <script>
-    // Мягкий снегопад на Canvas
+    // Лёгкий фоновый снегопад с ограничением FPS и паузой при скрытии вкладки
     (function initSnow() {
       const canvas = document.getElementById("snow-canvas");
-      if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      const ctx = canvas.getContext("2d");
-      let w = 0, h = 0;
-      const flakes = [];
-      const count = window.innerWidth < 600 ? 38 : 68;
+      if (!canvas) return;
 
-      function resize() {
-        w = canvas.width = window.innerWidth;
-        h = canvas.height = window.innerHeight;
-      }
-      resize();
-      window.addEventListener("resize", resize);
+      const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (motionQuery.matches) return;
 
-      for (let i = 0; i < count; i++) {
-        flakes.push({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          r: Math.random() * 2.1 + 0.7,
-          vy: Math.random() * 0.75 + 0.35,
-          vx: (Math.random() - 0.5) * 0.35,
-          alpha: Math.random() * 0.45 + 0.18,
-          phase: Math.random() * Math.PI * 2
-        });
+      const ctx = canvas.getContext("2d", { alpha: true });
+      if (!ctx) return;
+
+      const FRAME_INTERVAL = 1000 / 30; // Ограничение до ~30 FPS
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let flakes = [];
+      let rafId = null;
+      let lastFrameTime = 0;
+      let resizeTimer = null;
+
+      function getFlakeCount() {
+        return window.innerWidth < 600 ? 22 : 36;
       }
 
-      function tick() {
-        ctx.clearRect(0, 0, w, h);
-        for (const f of flakes) {
-          f.phase += 0.012;
-          f.y += f.vy;
-          f.x += f.vx + Math.sin(f.phase) * 0.25;
-          if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
-          if (f.x > w + 5) f.x = -5;
-          if (f.x < -5) f.x = w + 5;
+      function createFlake(randomY) {
+        return {
+          x: Math.random() * width,
+          y: randomY ? Math.random() * height : -6,
+          r: Math.random() * 1.25 + 0.65,
+          vy: Math.random() * 0.36 + 0.22,
+          vx: (Math.random() - 0.5) * 0.16,
+          swayAmp: Math.random() * 0.22 + 0.08,
+          swaySpeed: Math.random() * 0.008 + 0.006,
+          phase: Math.random() * Math.PI * 2,
+          alpha: Math.random() * 0.24 + 0.1
+        };
+      }
+
+      function setupCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const targetCount = getFlakeCount();
+        if (flakes.length === 0) {
+          for (let i = 0; i < targetCount; i++) {
+            flakes.push(createFlake(true));
+          }
+        } else if (flakes.length > targetCount) {
+          flakes.length = targetCount;
+        } else {
+          while (flakes.length < targetCount) {
+            flakes.push(createFlake(true));
+          }
+        }
+      }
+
+      function draw(now) {
+        rafId = null;
+        if (document.hidden || motionQuery.matches) return;
+
+        const elapsed = now - lastFrameTime;
+        if (elapsed < FRAME_INTERVAL) {
+          rafId = requestAnimationFrame(draw);
+          return;
+        }
+
+        const dt = Math.min(elapsed / FRAME_INTERVAL, 2.5);
+        lastFrameTime = now;
+
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.phase += f.swaySpeed * dt;
+          f.y += f.vy * dt;
+          f.x += (f.vx + Math.sin(f.phase) * f.swayAmp) * dt;
+
+          if (f.y > height + 6) {
+            f.y = -6;
+            f.x = Math.random() * width;
+          } else if (f.x > width + 6) {
+            f.x = -6;
+          } else if (f.x < -6) {
+            f.x = width + 6;
+          }
 
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(226, 248, 255, ${f.alpha})`;
+          ctx.fillStyle = `rgba(218, 236, 252, ${f.alpha})`;
           ctx.fill();
         }
-        requestAnimationFrame(tick);
+
+        rafId = requestAnimationFrame(draw);
       }
-      tick();
+
+      function start() {
+        if (rafId !== null || document.hidden || motionQuery.matches) return;
+        lastFrameTime = performance.now();
+        rafId = requestAnimationFrame(draw);
+      }
+
+      function stop() {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      setupCanvas();
+      start();
+
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(setupCanvas, 150);
+      }, { passive: true });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          stop();
+        } else {
+          start();
+        }
+      });
+
+      const handleMotionChange = (e) => {
+        if (e.matches) {
+          stop();
+          ctx.clearRect(0, 0, width, height);
+        } else {
+          setupCanvas();
+          start();
+        }
+      };
+
+      if (motionQuery.addEventListener) {
+        motionQuery.addEventListener("change", handleMotionChange);
+      } else if (motionQuery.addListener) {
+        motionQuery.addListener(handleMotionChange);
+      }
     })();
 
     const translations = {
       ru: {
-        holiday: "С наступающим 2027",
         init: "Инициализация соединения...",
-        loading: "ПОЛУЧАЕМ АКТУАЛЬНУЮ ССЫЛКУ",
+        loading: "Получаем актуальную ссылку",
         ready: "Готов к переходу в ",
         botLabel: "Telegram Бот",
         openApp: "Открыть в <b>Telegram</b>*",
@@ -785,9 +950,8 @@
         maintenanceDesc: "В боте ведутся технические работы. Пожалуйста, попробуйте зайти позже."
       },
       en: {
-        holiday: "Happy Holidays 2027",
         init: "Initializing connection...",
-        loading: "FETCHING CURRENT LINK",
+        loading: "Fetching current link",
         ready: "Ready to redirect to ",
         botLabel: "Telegram Bot",
         openApp: "Open in <b>Telegram</b>*",
@@ -855,7 +1019,6 @@
       }
 
       document.documentElement.lang = lang;
-      document.getElementById("txt-holiday").textContent = t.holiday;
       document.getElementById("dynamic-status").textContent = t.init;
       document.getElementById("txt-loading").textContent = t.loading;
       document.getElementById("tg-app-label").innerHTML = t.openApp;
@@ -887,7 +1050,7 @@
           viewElement.classList.add("animate-enter");
 
           document.querySelector('.page-wrapper').classList.add('state-loaded');
-        }, 350);
+        }, 260);
       }
 
       try {
@@ -943,7 +1106,10 @@
           document.getElementById("txt-updated").textContent = t.updatePrefix + t.recently;
         }
 
-        document.getElementById("copy-link").addEventListener("click", () => {
+        const copyBtn = document.getElementById("copy-link");
+        let copyResetTimer = null;
+
+        copyBtn.addEventListener("click", () => {
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(webUrl).then(() => {
               const label = document.getElementById("copy-label");
@@ -953,11 +1119,14 @@
               label.textContent = t.copied;
               iconCopy.classList.add("hidden");
               iconCheck.classList.remove("hidden");
+              copyBtn.classList.add("is-copied");
 
-              setTimeout(() => {
+              clearTimeout(copyResetTimer);
+              copyResetTimer = setTimeout(() => {
                 label.textContent = t.copy;
                 iconCheck.classList.add("hidden");
                 iconCopy.classList.remove("hidden");
+                copyBtn.classList.remove("is-copied");
               }, 2000);
             }).catch(err => {
               console.error("Clipboard copy failed:", err);
